@@ -165,6 +165,7 @@ Do not expose it publicly as it is: there is no login, and anyone could upload f
 | `data/` | Demo reports, sample files and saved scenario results |
 | `demo/` | The walkthrough at the top of this page |
 | `docs/` | Architecture, pitch, roadmap, credits, licences and screenshots |
+| `archive/` | Planning notes and an earlier prototype, not needed to run the app |
 
 ## What is real and what is not
 

@@ -1,0 +1,13 @@
+Upstream clones removed in the clean-up (url commit)
+gridguardian_agent_benchmark_lab https://github.com/Grid2op/l2rpn-baselines.git 2ec125b84ca0163f024a3ed170a411b2ad4e857a
+gridguardian_contingency_engine https://github.com/Grid2op/grid2op.git 780b062bbe3b76f448e683984487cdd028112f53
+gridguardian_control_room https://github.com/krishnagoyal099/Opengrid_env.git 7b306cb7a817ec85d511703d55e2c543f7fe8399
+gridguardian_copilot_engine https://github.com/Power-Agent/PowerMCP.git fc756f9a302cb06c02120f70c84988cfb6f14f32
+gridguardian_corrective_engine https://github.com/Grid2op/grid2op-milp-agent.git 2df88495687f61534998502ab5100be891dab215
+gridguardian_ev_scenario_engine https://github.com/StavrosOrf/EV2Gym.git 3d576a7bbc16bd0845762a4eaeeb096d25df8c7c
+gridguardian_foundation_engine https://github.com/microsoft/GridSFM.git 1ca775fd436d7ce013a1c0ab946e61ac7ef59ad6
+gridguardian_grid_dataset_engine https://github.com/e2nIEE/simbench.git c426a1a3fecbe986a868edc2beed56349c37baf7
+gridguardian_physics_engine https://github.com/e2nIEE/pandapower.git e0151382c575b48bdc4e2de0f41ed437cd301fc3
+gridguardian_planning_engine https://github.com/PyPSA/PyPSA.git 19460ac9530ab9a069d702617d04e123a7b2323a
+gridguardian_voltage_copilot https://github.com/CURENT/pv-curve-llm.git 7637acb6173e583f6c60efa3ed8e0cb2e99038c7
+gridguardian_legacy_control_room https://github.com/krishnagoyal099/Opengrid_env.git 7b306cb7a817ec85d511703d55e2c543f7fe8399

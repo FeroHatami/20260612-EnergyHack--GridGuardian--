@@ -1,0 +1,11 @@
+services:
+  opengrid:
+    build:
+      context: .
+      dockerfile: Dockerfile.local
+    image: opengrid-local
+    container_name: opengrid-local
+    ports:
+      - "${OPENGRID_PORT:-7861}:7860"
+    environment:
+      MPLCONFIGDIR: /tmp/matplotlib
