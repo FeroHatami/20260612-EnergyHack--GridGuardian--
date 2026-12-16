@@ -1,10 +1,28 @@
-frontend/node_modules/
-frontend/.next/
-frontend/out/
-backend/.venv/
-backend/__pycache__/
-backend/**/__pycache__/
-.DS_Store
-*.pyc
+# Secrets and local environment
 .env
+.env.*
+!.env.example
+*.pem
+*.key
 
+# Dependencies
+node_modules/
+.venv/
+venv/
+
+# Build output and caches
+.next/
+out/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local deployment links
+.vercel/
+.netlify/
+
+# Local-only material, logs and system files
+_local-only/
+*.log
+.DS_Store
