@@ -53,7 +53,7 @@ export default function CommandCenterPage() {
             <MetricCard label="System Reward" value={data.reward_score} detail="Current agent performance" icon={<Activity />} tone="green" />
           </section>
 
-          <section className="grid gap-4 xl:grid-cols-[1.4fr_0.9fr]">
+          <section className="grid gap-4 2xl:grid-cols-[minmax(0,1.75fr)_minmax(21rem,0.75fr)]">
             <NetworkGraph lines={data.line_status} />
             <LineStatusList lines={data.line_status} />
           </section>

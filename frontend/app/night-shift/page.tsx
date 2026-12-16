@@ -20,9 +20,15 @@ export default function NightShiftPage() {
   const [selectedImport, setSelectedImport] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [runMessage, setRunMessage] = useState("");
 
   function refresh() {
-    GridGuardianApi.nightShiftReport().then(setReport).catch(() => null);
+    GridGuardianApi.nightShiftReport()
+      .then((next) => {
+        setReport(next);
+        setSelectedImport(next.import_id ?? "");
+      })
+      .catch(() => null);
     GridGuardianApi.dataImports().then(setImports).catch(() => null);
   }
 
@@ -31,9 +37,14 @@ export default function NightShiftPage() {
   async function startShift() {
     setLoading(true);
     setError("");
+    setRunMessage("");
     try {
       const next = await GridGuardianApi.startNightShift(selectedImport || undefined);
       setReport(next);
+      setSelectedImport(next.import_id ?? "");
+      setRunMessage(
+        "Night Shift completed: AI Factory + EV risk reduced from high to watch with smart charging, AI workload flexibility, and transformer_T3 review."
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Night Shift failed");
     } finally {
@@ -43,6 +54,12 @@ export default function NightShiftPage() {
 
   const eventCount = report?.timeline.length ?? 0;
   const interventions = report?.safety_interventions.length ?? 0;
+  const selectedImportLabel =
+    imports.imports.find((item) => item.import_id === selectedImport)?.filename ?? "Munich AI Factory default case";
+  const lastRunSource =
+    report?.import_id
+      ? imports.imports.find((item) => item.import_id === report.import_id)?.filename ?? report.import_id
+      : "Munich AI Factory default case";
 
   return (
     <PageShell
@@ -59,40 +76,49 @@ export default function NightShiftPage() {
                 <h2 className="font-semibold">22:00-06:00 Simulation</h2>
               </div>
               <p className="text-sm leading-6 text-slate-300">
-                Agents simulate load change, renewable output, frequency movement, line risk, safety correction, N-1 triggers, and morning handoff.
+                Agents supervise the AI Factory baseload, EV charging tail, frequency movement, line_17 N-1 trigger, safety correction, and morning handoff.
               </p>
+              <div className="mt-4 text-xs font-semibold uppercase text-slate-400">Scenario source</div>
               <select
-                className="mt-4 min-h-11 rounded-md border border-white/10 bg-black/30 px-3 text-sm text-white"
+                className="mt-2 min-h-11 w-full max-w-xl rounded-md border border-white/10 bg-black/30 px-3 text-sm text-white"
                 onChange={(event) => setSelectedImport(event.target.value)}
                 value={selectedImport}
               >
-                <option value="">Use default evening-ramp scenario</option>
+                <option value="">Use Munich AI Factory default case</option>
                 {imports.imports.map((item) => (
                   <option key={item.import_id} value={item.import_id}>
                     {item.filename} ({item.schema})
                   </option>
                 ))}
               </select>
+              <p className="mt-2 text-xs text-slate-400">Selected: {selectedImportLabel}</p>
             </div>
             <button
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-green/40 bg-green/15 px-4 text-sm font-semibold text-green"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-green/40 bg-green/15 px-4 text-sm font-semibold text-green transition disabled:cursor-wait disabled:opacity-60"
+              disabled={loading}
               onClick={startShift}
               type="button"
             >
               <Moon size={16} />
-              Start Night Shift
+              {loading ? "Running Night Shift..." : "Start Night Shift"}
             </button>
           </div>
         </section>
 
         {loading && <LoadingState label="Running autonomous overnight simulation" />}
         {error && <ErrorState message={error} />}
+        {runMessage && (
+          <div className="rounded-lg border border-green/40 bg-green/10 p-4 text-sm font-semibold text-green">
+            {runMessage}
+          </div>
+        )}
 
         <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <MetricCard label="Shift Status" value={report?.status ?? "idle"} detail={report?.shift_window ?? "22:00-06:00"} icon={<Timer />} tone={report?.status === "completed" ? "green" : "cyan"} />
           <MetricCard label="Timeline Events" value={eventCount} detail="Autonomous event log entries" icon={<Zap />} />
           <MetricCard label="Safety Interventions" value={interventions} detail="Corrections before trust" icon={<ShieldCheck />} tone="amber" />
           <MetricCard label="Latest Risk" value={report?.timeline.at(-1)?.risk ?? "idle"} detail="Most recent simulated state" icon={<Moon />} tone="amber" />
+          <MetricCard label="Scenario Source" value={lastRunSource} detail="Input used for latest Night Shift run" icon={<ShieldCheck />} />
         </section>
 
         {report && (
@@ -151,4 +177,3 @@ export default function NightShiftPage() {
     </PageShell>
   );
 }
-

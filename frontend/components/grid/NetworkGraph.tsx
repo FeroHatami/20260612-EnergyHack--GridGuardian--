@@ -7,6 +7,9 @@ type Bus = {
   x: number;
   y: number;
   role: string;
+  labelX: number;
+  labelY: number;
+  labelWidth: number;
 };
 
 type Circuit = {
@@ -16,28 +19,29 @@ type Circuit = {
   d: string;
   labelX: number;
   labelY: number;
+  labelWidth?: number;
 };
 
 const buses: Bus[] = [
-  { id: "North Intertie", label: "North Intertie", x: 170, y: 95, role: "Import / wind corridor" },
-  { id: "Tucherpark Corridor", label: "Tucherpark", x: 320, y: 235, role: "AI Factory corridor" },
-  { id: "East Ring", label: "East Ring", x: 650, y: 110, role: "Meshed urban ring" },
-  { id: "Munich South", label: "Munich South", x: 690, y: 300, role: "EV charging corridor" },
-  { id: "AI Factory Connection", label: "AI Factory", x: 470, y: 305, role: "42 MW baseload" },
-  { id: "EV Charging Corridor", label: "EV Rollout", x: 170, y: 310, role: "10,000 chargers" }
+  { id: "North Intertie", label: "North Intertie", x: 180, y: 128, role: "Import / wind corridor", labelX: 92, labelY: 154, labelWidth: 142 },
+  { id: "Tucherpark Corridor", label: "Tucherpark", x: 410, y: 270, role: "AI Factory corridor", labelX: 315, labelY: 296, labelWidth: 144 },
+  { id: "East Ring", label: "East Ring", x: 760, y: 142, role: "Meshed urban ring", labelX: 700, labelY: 168, labelWidth: 132 },
+  { id: "Munich South", label: "Munich South", x: 790, y: 386, role: "EV charging corridor", labelX: 720, labelY: 414, labelWidth: 150 },
+  { id: "AI Factory Connection", label: "AI Factory", x: 548, y: 424, role: "42 MW baseload", labelX: 470, labelY: 452, labelWidth: 142 },
+  { id: "EV Charging Corridor", label: "EV Rollout", x: 178, y: 405, role: "10,000 chargers", labelX: 82, labelY: 432, labelWidth: 142 }
 ];
 
 const circuits: Circuit[] = [
-  { id: "line_17", from: "Tucherpark Corridor", to: "North Intertie", d: "M 320 235 C 275 190 225 145 170 95", labelX: 232, labelY: 168 },
-  { id: "line_10", from: "Tucherpark Corridor", to: "Munich South", d: "M 320 235 C 445 265 570 292 690 300", labelX: 500, labelY: 284 },
-  { id: "line_9", from: "East Ring", to: "Tucherpark Corridor", d: "M 650 110 C 565 145 455 190 320 235", labelX: 500, labelY: 174 },
-  { id: "transformer_T3", from: "Tucherpark Corridor", to: "AI Factory Connection", d: "M 320 235 C 365 270 420 292 470 305", labelX: 400, labelY: 270 },
-  { id: "feeder_S4", from: "Munich South", to: "EV Charging Corridor", d: "M 690 300 C 520 360 330 355 170 310", labelX: 430, labelY: 352 }
+  { id: "line_17", from: "Tucherpark Corridor", to: "North Intertie", d: "M 410 270 C 335 230 270 180 180 128", labelX: 286, labelY: 201 },
+  { id: "line_10", from: "Tucherpark Corridor", to: "Munich South", d: "M 410 270 C 520 306 660 356 790 386", labelX: 632, labelY: 343 },
+  { id: "line_9", from: "East Ring", to: "Tucherpark Corridor", d: "M 760 142 C 660 177 535 225 410 270", labelX: 610, labelY: 205 },
+  { id: "transformer_T3", from: "Tucherpark Corridor", to: "AI Factory Connection", d: "M 410 270 C 468 318 515 370 548 424", labelX: 480, labelY: 355, labelWidth: 118 },
+  { id: "feeder_S4", from: "Munich South", to: "EV Charging Corridor", d: "M 790 386 C 620 488 365 495 178 405", labelX: 372, labelY: 470 }
 ];
 
 const supportTies = [
-  { d: "M 470 305 C 425 285 370 260 320 235", label: "AI load flexibility", x: 405, y: 292 },
-  { d: "M 170 310 C 215 290 270 260 320 235", label: "smart EV shift", x: 236, y: 292 }
+  { d: "M 548 424 C 520 374 468 322 410 270", label: "AI load flexibility", x: 575, y: 338 },
+  { d: "M 178 405 C 235 362 315 310 410 270", label: "smart EV shift", x: 252, y: 340 }
 ];
 
 function toneFor(status: string) {
@@ -55,6 +59,8 @@ function busTone(busId: string, lines: LineStatus[]) {
 
 export function NetworkGraph({ lines }: { lines: LineStatus[] }) {
   const byId = new Map(lines.map((line) => [line.id, line]));
+  const criticalCount = lines.filter((line) => line.status === "critical").length;
+  const maxLoading = Math.max(...lines.map((line) => line.loading));
 
   return (
     <div className="panel self-start overflow-hidden rounded-lg p-4">
@@ -71,26 +77,48 @@ export function NetworkGraph({ lines }: { lines: LineStatus[] }) {
       </div>
 
       <div className="rounded-lg border border-white/10 bg-black/18 p-3">
-        <svg className="h-[30rem] w-full" viewBox="0 0 900 420" role="img" aria-label="GridGuardian single-line grid topology">
+        <svg className="aspect-[12/7] w-full" viewBox="0 0 960 560" role="img" aria-label="GridGuardian single-line grid topology">
           <defs>
             <marker id="flow-arrow" markerHeight="7" markerWidth="7" orient="auto" refX="6" refY="3.5">
               <path d="M 0 0 L 7 3.5 L 0 7 z" fill="#9fb3bd" opacity="0.85" />
             </marker>
-            <linearGradient id="corridor-glow" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0%" stopColor="#ff5b6b" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#f6b84b" stopOpacity="0.2" />
+            <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <linearGradient id="corridor-fill" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0%" stopColor="#ff5b6b" stopOpacity="0.16" />
+              <stop offset="55%" stopColor="#f6b84b" stopOpacity="0.07" />
+              <stop offset="100%" stopColor="#54f2a4" stopOpacity="0.05" />
             </linearGradient>
           </defs>
 
-          <rect x="34" y="32" width="832" height="344" rx="16" fill="rgba(255,255,255,0.018)" stroke="rgba(255,255,255,0.08)" />
-          <path d="M 120 65 L 710 65 L 760 330 L 140 330 Z" fill="none" stroke="rgba(32,211,238,0.08)" strokeDasharray="5 9" />
-          <text x="54" y="56" fill="#9fb3bd" fontSize="12" fontWeight="700">TRANSMISSION AREA</text>
-          <text x="54" y="357" fill="#9fb3bd" fontSize="12">Tucherpark / Munich South corridor is overloaded under the line_17 contingency screen.</text>
+          <rect x="22" y="24" width="916" height="508" rx="18" fill="rgba(255,255,255,0.018)" stroke="rgba(255,255,255,0.08)" />
+          <path d="M 145 85 L 785 85 L 855 420 L 130 465 Z" fill="url(#corridor-fill)" stroke="rgba(32,211,238,0.13)" strokeDasharray="6 10" />
+          <path d="M 180 128 C 285 188 345 235 410 270 C 535 310 665 360 790 386" fill="none" stroke="#ff5b6b" strokeWidth="18" opacity="0.08" />
+
+          <g transform="translate(46 52)">
+            <text fill="#9fb3bd" fontSize="12" fontWeight="700">MUNICH Tucherpark / South Corridor</text>
+            <text y="20" fill="#edf6f7" fontSize="16" fontWeight="700">N-1 corridor loading screen</text>
+            <text y="39" fill="#9fb3bd" fontSize="12">AI Factory baseload + EV evening peak + low solar output</text>
+          </g>
+
+          <g transform="translate(662 46)">
+            <rect width="226" height="70" rx="12" fill="rgba(8,12,16,0.78)" stroke="rgba(255,255,255,0.1)" />
+            <text x="16" y="24" fill="#9fb3bd" fontSize="10" fontWeight="700">LIVE RISK SNAPSHOT</text>
+            <text x="16" y="50" fill="#edf6f7" fontSize="18" fontWeight="700">{loading(maxLoading)}</text>
+            <text x="78" y="50" fill="#9fb3bd" fontSize="12">max loading</text>
+            <text x="168" y="50" fill="#ff5b6b" fontSize="12" fontWeight="700">{criticalCount} critical</text>
+          </g>
 
           {supportTies.map((tie) => (
             <g key={tie.label}>
-              <path d={tie.d} fill="none" stroke="rgba(84,242,164,0.45)" strokeDasharray="6 7" strokeWidth="2.5" />
-              <text x={tie.x} y={tie.y} fill="#9fb3bd" fontSize="11" textAnchor="middle">{tie.label}</text>
+              <path d={tie.d} fill="none" stroke="rgba(84,242,164,0.5)" strokeDasharray="7 8" strokeWidth="2.5" />
+              <rect x={tie.x - 58} y={tie.y - 13} width="116" height="23" rx="8" fill="rgba(8,12,16,0.82)" stroke="rgba(84,242,164,0.22)" />
+              <text x={tie.x} y={tie.y + 3} fill="#9fb3bd" fontSize="10" textAnchor="middle">{tie.label}</text>
             </g>
           ))}
 
@@ -98,9 +126,10 @@ export function NetworkGraph({ lines }: { lines: LineStatus[] }) {
             const line = byId.get(circuit.id);
             const tone = toneFor(line?.status ?? "stable");
             const strokeWidth = line ? Math.max(3, Math.min(8, line.loading * 3.2)) : 3;
+            const badgeWidth = circuit.labelWidth ?? 88;
             return (
               <g key={circuit.id}>
-                <path d={circuit.d} fill="none" stroke={tone.stroke} strokeLinecap="round" strokeWidth={strokeWidth + 8} opacity="0.12" />
+                <path d={circuit.d} fill="none" stroke={tone.stroke} strokeLinecap="round" strokeWidth={strokeWidth + 10} opacity="0.14" />
                 <path
                   d={circuit.d}
                   fill="none"
@@ -111,7 +140,7 @@ export function NetworkGraph({ lines }: { lines: LineStatus[] }) {
                   style={{ filter: tone.glow }}
                 />
                 <g transform={`translate(${circuit.labelX} ${circuit.labelY})`}>
-                  <rect x="-44" y="-17" width="88" height="34" rx="8" fill="#080c10" stroke="rgba(255,255,255,0.12)" />
+                  <rect x={-badgeWidth / 2} y="-18" width={badgeWidth} height="36" rx="8" fill="#080c10" stroke="rgba(255,255,255,0.14)" />
                   <text y="-2" textAnchor="middle" fill="#edf6f7" fontSize="12" fontWeight="700">{circuit.id}</text>
                   <text y="12" textAnchor="middle" fill={tone.fill} fontSize="11">{line ? loading(line.loading) : "n/a"}</text>
                 </g>
@@ -122,17 +151,27 @@ export function NetworkGraph({ lines }: { lines: LineStatus[] }) {
           {buses.map((bus) => {
             const color = busTone(bus.id, lines);
             return (
-              <g key={bus.id} transform={`translate(${bus.x} ${bus.y})`}>
-                <circle r="22" fill="#080c10" stroke={color} strokeWidth="3" style={{ filter: `drop-shadow(0 0 9px ${color}66)` }} />
-                <line x1="-12" x2="12" y1="-7" y2="-7" stroke={color} strokeWidth="3" strokeLinecap="round" />
-                <line x1="-12" x2="12" y1="0" y2="0" stroke={color} strokeWidth="3" strokeLinecap="round" />
-                <line x1="-12" x2="12" y1="7" y2="7" stroke={color} strokeWidth="3" strokeLinecap="round" />
-                <rect x="-58" y="28" width="116" height="46" rx="9" fill="#080c10" stroke="rgba(255,255,255,0.12)" />
-                <text y="46" textAnchor="middle" fill="#edf6f7" fontSize="13" fontWeight="700">{bus.label}</text>
-                <text y="62" textAnchor="middle" fill="#9fb3bd" fontSize="10">{bus.role}</text>
+              <g key={bus.id}>
+                <g transform={`translate(${bus.x} ${bus.y})`} filter="url(#soft-glow)">
+                  <circle r="24" fill="#080c10" stroke={color} strokeWidth="3.5" />
+                  <line x1="-13" x2="13" y1="-8" y2="-8" stroke={color} strokeWidth="3.5" strokeLinecap="round" />
+                  <line x1="-13" x2="13" y1="0" y2="0" stroke={color} strokeWidth="3.5" strokeLinecap="round" />
+                  <line x1="-13" x2="13" y1="8" y2="8" stroke={color} strokeWidth="3.5" strokeLinecap="round" />
+                </g>
+                <g transform={`translate(${bus.labelX} ${bus.labelY})`}>
+                  <rect width={bus.labelWidth} height="48" rx="9" fill="#080c10" stroke="rgba(255,255,255,0.14)" />
+                  <text x={bus.labelWidth / 2} y="20" textAnchor="middle" fill="#edf6f7" fontSize="13" fontWeight="700">{bus.label}</text>
+                  <text x={bus.labelWidth / 2} y="36" textAnchor="middle" fill="#9fb3bd" fontSize="10">{bus.role}</text>
+                </g>
               </g>
             );
           })}
+
+          <g transform="translate(46 492)">
+            <rect width="534" height="28" rx="9" fill="rgba(8,12,16,0.72)" stroke="rgba(255,255,255,0.08)" />
+            <text x="14" y="18" fill="#9fb3bd" fontSize="11">Validated staged plan:</text>
+            <text x="136" y="18" fill="#54f2a4" fontSize="11" fontWeight="700">line_9 switching + smart EV shift + 10 MW AI deferral + storage support</text>
+          </g>
         </svg>
       </div>
     </div>

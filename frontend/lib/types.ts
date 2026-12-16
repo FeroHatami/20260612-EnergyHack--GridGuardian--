@@ -174,6 +174,9 @@ export interface NightShiftReport {
   status: string;
   mode_label: string;
   shift_window: string;
+  import_id?: string | null;
+  started_at?: string;
+  completed_at?: string;
   timeline: {
     time: string;
     agent: string;

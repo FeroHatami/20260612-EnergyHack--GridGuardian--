@@ -2,9 +2,9 @@
   "status": "completed",
   "mode_label": "Autonomous supervision for the fictional Munich AI Factory + EV connection test.",
   "shift_window": "22:00-06:00",
-  "started_at": "2026-06-13T12:23:32.426562+00:00",
-  "completed_at": "2026-06-13T12:23:32.426587+00:00",
-  "import_id": null,
+  "started_at": "2026-06-13T18:50:02.024945+00:00",
+  "completed_at": "2026-06-13T18:50:02.024983+00:00",
+  "import_id": "munich_ev_rollout_profile",
   "step_minutes": 60,
   "timeline": [
     {
