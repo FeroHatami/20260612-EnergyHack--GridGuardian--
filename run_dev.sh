@@ -7,14 +7,14 @@ cat <<'EOF'
 GridGuardian local development
 
 Backend:
-  cd gridguardian/backend
+  cd backend
   python3 -m venv .venv
   source .venv/bin/activate
   pip install -r requirements.txt
   uvicorn main:app --reload --port 8000
 
 Frontend:
-  cd gridguardian/frontend
+  cd frontend
   npm install
   npm run dev
 
