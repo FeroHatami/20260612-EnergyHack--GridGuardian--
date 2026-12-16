@@ -4,8 +4,8 @@ This folder turns the E.ON parts of the hackathon PDFs into working notes you ca
 
 ## Source PDFs
 
-- `Energy_Hack_Challenges_final.pdf` (organiser PDF, not published here) - main hackathon guide. E.ON content is on page 8.
-- `eon_challenges.pdf` (organiser PDF, not published here) - shorter resource pack with E.ON-relevant directions.
+- [Energy_Hack_Challenges_final.pdf](./Energy_Hack_Challenges_final.pdf) - main hackathon guide. E.ON content is on page 8.
+- [eon_challenges.pdf](./eon_challenges.pdf) - shorter resource pack with E.ON-relevant directions.
 
 ## Markdown Pack
 

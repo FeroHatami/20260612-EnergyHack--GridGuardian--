@@ -6,12 +6,12 @@ These files are kept as they were written, so some describe plans that were not 
 
 | Path | Content |
 |---|---|
-| `Resources/` | Notes on the E.ON challenge, build ideas, the 24-hour plan, agent prompts and pitch notes |
+| `Resources/` | The two challenge PDFs, notes on the E.ON challenge, build ideas, the 24-hour plan, agent prompts and pitch notes |
 | `obsidian-vault-energy-hack/` | Product, architecture and pitch notes |
 | `gridguardian_legacy_control_room/` | Edits and added files for an earlier prototype, based on another project (see below) |
 | `upstream-clones.txt` | Addresses and exact versions of the open-source projects used as references |
 
-The two challenge PDFs from the organisers are not included.
+The two PDFs in `Resources/` were written by the hackathon organisers, and one includes slides from Enerparc. They belong to their authors and are not covered by any licence for this project.
 
 ## The earlier control room
 

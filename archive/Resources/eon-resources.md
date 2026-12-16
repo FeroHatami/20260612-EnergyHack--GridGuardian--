@@ -4,8 +4,8 @@ This file collects the resources from the E.ON challenge materials, plus verifie
 
 ## Source Materials
 
-- Local main guide: `Energy_Hack_Challenges_final.pdf` (organiser PDF, not published here)
-- Local E.ON resource pack: `eon_challenges.pdf` (organiser PDF, not published here)
+- Local main guide: [Energy_Hack_Challenges_final.pdf](./Energy_Hack_Challenges_final.pdf)
+- Local E.ON resource pack: [eon_challenges.pdf](./eon_challenges.pdf)
 
 ## Core Tools And Data
 
